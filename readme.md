@@ -2,7 +2,7 @@
 
 ## SnapElement distribution
 
-Use the permanent `SnapElement` branch for this project's distribution of [common rules](AgentsRules.md). Mount it at `AgentsTools/` and pin the release tag `SnapElement/v1.0.0` in the consuming repository. Keep project-specific policy and private configuration in the consuming repository. This baseline distributes shared rules only.
+Use the permanent `SnapElement` branch for this project's distribution of [common rules](AgentsRules.md), [project policy](AGENTS.md), [individual procedure](AGENT.md), and the [SnapDev source preview](SnapDev/README.md). Mount it at `AgentsTools/` and pin a reviewed commit. Keep task grants and private configuration outside both repositories. The [interface manifest](SnapDev.json) remains disabled until the host opts in.
 
 zyAgentsTools is a shared repository for AI agent tools and operating rules. It evolves continuously as projects contribute common requirements, reusable capabilities, and improvements to AgentsTools.
 
