@@ -83,7 +83,8 @@ internal sealed partial class CallContext
         var meta=Obj(new { partial=partialResult,truncated=next.HasValue,estimatedTokens=0,
             callsLeft=ws.Session.Policy.Calls-state.Calls });
         if (next is int index) meta["nextCursor"]=Id(query,index);
-        var output=new JsonObject { ["ok"]=true,["snapshot"]=snapshot??ws.Snapshot,["data"]=data,["meta"]=meta };
+        // Budget probes and the final response must own separate JSON trees.
+        var output=new JsonObject { ["ok"]=true,["snapshot"]=snapshot??ws.Snapshot,["data"]=data.DeepClone(),["meta"]=meta };
         meta["estimatedTokens"]=Cost(output)+2;
         return output;
     }

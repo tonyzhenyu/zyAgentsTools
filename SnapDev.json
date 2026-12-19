@@ -1,7 +1,8 @@
 {
   "project": "SnapElement",
   "distribution": "AgentsTools",
-  "status": "source-preview",
+  "status": "preview",
+  "version": "0.1.0",
   "enabled": false,
   "productBranch": "main",
   "allowTemporaryCheckouts": false,

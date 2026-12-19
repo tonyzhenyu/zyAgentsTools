@@ -1,12 +1,14 @@
-# SnapDev source preview
+# SnapDev 0.1.0
 
-A standalone .NET 10 Windows CLI and local MCP server. The two transports call the same engine. This project has no product project references and imports neither the parent repository's Directory.Build files nor its central package settings. The project references the Roslyn compiler assemblies distributed with the selected .NET SDK. It never evaluates the target's MSBuild files. Source preview only. Compilation, protocol interoperability and write behavior have not been verified.
+A standalone .NET 10 Windows CLI and local MCP server. The two transports call the same engine. This project has no product project references and imports neither the parent repository's Directory.Build files nor its central package settings. The project references the Roslyn compiler assemblies distributed with the selected .NET SDK. It never evaluates the target's MSBuild files. This preview ships as source. Build the standalone project with the .NET 10 SDK before deployment.
 
 ## Deployment boundary
 
 Use the .NET 10 SDK on Windows with the standard Roslyn layout. The project entry point is [SnapDev.csproj](SnapDev.csproj). Keep build and installation under owner control. Do not add this project to a consuming solution. No automatic installation, enablement, policy changes or grant creation occur. The distribution's SnapDev.json describes intended capabilities. Its enabled flag is informational for the integrating host, not a runtime authorization switch.
 
 After an authorized installation, launch the executable directly with argument `mcp` for stdio or select a CLI verb. The host sets `SNAPDEV_GRANT` to an absolute path to a trusted UTF-8 JSON file outside the working tree. Without a grant, no workspace operation is available. Use a dedicated private directory for this file and its adjacent lock and state files. Never give an untrusted client the ability to replace the grant, select another process environment, or edit the state directory. A user with arbitrary shell access under the host account can bypass this policy.
+
+If the grant directory is read-only, the trusted host may set `SNAPDEV_STATE_DIR` to an existing private, non-linked directory. Prefer storage outside the checkout. Only an explicitly provisioned subdirectory of the excluded `.tools/` tree may be used inside a workspace. The host must keep storage inaccessible to clients and use the same directory across all invocations of a grant. Changing storage loses budget and idempotency history. Never put credentials in the ledger. A denied lock returns STATE_ACCESS_DENIED.
 
 ### Grant contract
 

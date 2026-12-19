@@ -36,7 +36,11 @@ internal sealed class Session : IDisposable
         Require(OperatingSystem.IsWindows(),"UNSUPPORTED_HOST");
         grantFile = Environment.GetEnvironmentVariable("SNAPDEV_GRANT") ?? throw new Fault("SCOPE_DENIED");
         Require(Path.IsPathFullyQualified(grantFile) && !grantFile.StartsWith(@"\\",StringComparison.Ordinal),"SCOPE_DENIED");
-        Policy = Load();
+        try { Policy = Load(); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            throw new Fault("GRANT_UNAVAILABLE");
+        }
         Require(Path.IsPathFullyQualified(Policy.Root) && !Policy.Root.StartsWith(@"\\",StringComparison.Ordinal)
             && Path.TrimEndingDirectorySeparator(Path.GetFullPath(Policy.Root)) == Policy.Root
             && Policy.Root.Length > 3 && !Path.GetFullPath(grantFile).StartsWith(Policy.Root + "\\",StringComparison.OrdinalIgnoreCase)
@@ -49,9 +53,21 @@ internal sealed class Session : IDisposable
         if (Policy.Baseline is {} baseline)
             Require(Policy.Metadata && baseline.Tracked.All(pair=>Policy.Read.Contains(pair.Key)
                 && pair.Value.Length==64 && pair.Value.All(Uri.IsHexDigit)),"SCOPE_DENIED");
+        // The trusted host may mount the grant read-only and supply separate private
+        // storage. Never accept a state directory from a tool request.
+        string stateDir=Environment.GetEnvironmentVariable("SNAPDEV_STATE_DIR") ?? Path.GetDirectoryName(grantFile)!;
+        Require(Path.IsPathFullyQualified(stateDir) && !stateDir.StartsWith(@"\\",StringComparison.Ordinal),"SCOPE_DENIED");
+        stateDir=Path.TrimEndingDirectorySeparator(Path.GetFullPath(stateDir));
+        for (var dir=new DirectoryInfo(stateDir);dir!=null;dir=dir.Parent)
+            Require((dir.Attributes & FileAttributes.ReparsePoint)==0,"SCOPE_DENIED");
+        var relative=Path.GetRelativePath(Policy.Root,stateDir);
+        Require(Path.IsPathRooted(relative) || relative==".." || relative.StartsWith(@"..\",StringComparison.Ordinal)
+            || relative.StartsWith(@".tools\",StringComparison.OrdinalIgnoreCase),"SCOPE_DENIED");
         Key = Id(Policy);
-        stateFile = Path.Combine(Path.GetDirectoryName(grantFile)!,Key+".state");
-        gate = new FileStream(stateFile+".lock",FileMode.OpenOrCreate,FileAccess.ReadWrite,FileShare.None);
+        stateFile = Path.Combine(stateDir,Key+".state");
+        try { gate = new FileStream(stateFile+".lock",FileMode.OpenOrCreate,FileAccess.ReadWrite,FileShare.None); }
+        catch (UnauthorizedAccessException) { throw new Fault("STATE_ACCESS_DENIED"); }
+        catch (IOException) { throw new Fault("STATE_LOCK_UNAVAILABLE"); }
         try
         {
             State = File.Exists(stateFile)
