@@ -1,0 +1,49 @@
+{
+  "project": "SnapElement",
+  "distribution": "AgentsTools",
+  "status": "design-only",
+  "enabled": false,
+  "productBranch": "main",
+  "allowTemporaryCheckouts": false,
+  "allowArtifacts": false,
+  "allowShell": false,
+  "allowToolCreation": false,
+  "tools": [
+    {
+      "name": "code_find",
+      "access": "read",
+      "targetOutputTokens": 400
+    },
+    {
+      "name": "code_read",
+      "access": "read",
+      "targetOutputTokens": 1200
+    },
+    {
+      "name": "code_references",
+      "access": "read",
+      "targetOutputTokens": 600
+    },
+    {
+      "name": "code_patch",
+      "access": "preview-by-default",
+      "targetOutputTokens": 300
+    },
+    {
+      "name": "project_changes",
+      "access": "read",
+      "targetOutputTokens": 700
+    },
+    {
+      "name": "project_status",
+      "access": "read",
+      "targetOutputTokens": 250
+    }
+  ],
+  "recommendedBudget": {
+    "calls": 8,
+    "linesPerResponse": 100,
+    "tokensPerResponse": 2000,
+    "totalResponseTokens": 6000
+  }
+}
